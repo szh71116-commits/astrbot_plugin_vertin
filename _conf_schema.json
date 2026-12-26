@@ -1,0 +1,32 @@
+{
+  "base_url": {
+    "description": "数据接口地址",
+    "hint": "默认 vertin-37n.pages.dev，一般无需修改",
+    "type": "string",
+    "default": "https://vertin-37n.pages.dev"
+  },
+  "max_length": {
+    "description": "单条回复最大字数",
+    "hint": "关闭渲染时生效",
+    "type": "int",
+    "default": 1800
+  },
+  "help_text": {
+    "description": "自定义帮助菜单",
+    "hint": "发「1999帮助」时显示的内容，留空则用默认。支持多行",
+    "type": "text",
+    "default": ""
+  },
+  "egg_enabled": {
+    "description": "搬屎彩蛋开关",
+    "hint": "开启后，消息里出现「搬屎/搬史」会触发一句文案",
+    "type": "bool",
+    "default": true
+  },
+  "ban_shi_replies": {
+    "description": "搬屎彩蛋文案",
+    "hint": "每行一条，随机取一条；支持 {user} 占位符（替换成发消息的人昵称）。留空用内置默认",
+    "type": "list",
+    "default": []
+  }
+}
