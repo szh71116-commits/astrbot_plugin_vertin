@@ -54,6 +54,7 @@ HELP_TEXT = """重返未来1999 查询
   六星              必NEW六星一览
   立绘 <角色名>     剧情立绘
   表情 <角色名>     角色表情L2D
+  双人同台 <角色A> [角色B]  网页版双人同台 Live2D（发链接）
   助战              助战号池（借角色过关）
 ━━━━━━━━━━━━━━━━━━
 例：公告 详情 3 ／ 壁纸 2 ／ 共鸣码 37
@@ -86,7 +87,7 @@ def _remain(end_str: str) -> str:
         return ""
 
 
-@register("astrbot_plugin_vertin", "重返未来1999", "1999活动/兑换码/共鸣码/心相/狂想/站位/关系/动作查询", "1.3.2")
+@register("astrbot_plugin_vertin", "重返未来1999", "1999活动/兑换码/共鸣码/心相/狂想/站位/关系/动作查询", "1.3.3")
 class VertinPlugin(Star):
     def __init__(self, context: Context, config=None):
         super().__init__(context)
@@ -517,6 +518,47 @@ class VertinPlugin(Star):
             except: pass
             return
 
+        # ===== 双人同台（网页 Live2D 链接）=====
+        if cmd in ("双人同台", "双人Live2D", "双人live2d", "同台"):
+            data = await self._load("data/faces.json", ttl=3600)
+            if not data:
+                yield event.plain_result("暂时获取不到数据，请稍后再试")
+                return
+            items = data.get("items", [])
+            names = arg.split()
+            params, matched = [], []
+            for nm in names[:2]:
+                target = self._find(items, "name", nm)
+                if not target:
+                    yield event.plain_result(f"没找到「{nm}」这个角色\n格式：双人同台 角色A 角色B（例：双人同台 德雷克 37）")
+                    return
+                skins = target.get("skins") or []
+                skin_id = str((skins[0] or {}).get("skin") or "") if skins else ""
+                if not skin_id:
+                    yield event.plain_result(f"「{target.get('name')}」没有可用的 Live2D 皮肤")
+                    return
+                params.append(skin_id)
+                matched.append(target.get("name"))
+            if not params:
+                yield event.plain_result(
+                    f"双人同台（网页 Live2D）\n{self.base}/duo.html\n\n"
+                    "想直接指定角色：双人同台 角色A 角色B\n例：双人同台 德雷克 37")
+                try: event.stop_event()
+                except: pass
+                return
+            q = f"a={params[0]}" + (f"&b={params[1]}" if len(params) > 1 else "")
+            lines = ["双人同台（网页 Live2D，点开就能看）"]
+            if len(matched) > 1:
+                lines.append(f"左：{matched[0]} ／ 右：{matched[1]}")
+            else:
+                lines.append(f"左：{matched[0]}（右边进网页后自己选）")
+            lines.append(f"{self.base}/duo.html?{q}")
+            lines.append("（皮肤 / 动作 / 表情 进网页后可自己选）")
+            yield event.plain_result("\n".join(lines))
+            try: event.stop_event()
+            except: pass
+            return
+
         # ===== 助战号池 =====
         if cmd in ("关系", "查关系", "关系图谱"):
             data = await self._load_relation()
@@ -688,7 +730,7 @@ class VertinPlugin(Star):
 
 
 # ===== 命令与参数之间没空格时自动补 =====
-CMDS = ('兑换码', '活动', '共鸣码', '心相', '狂想', '站位', '关系', '动作', 'npc', '六星', '立绘', '表情', '助战', '1999帮助', '1999菜单', '1999说明', '1999', '重返未来帮助', '公告')
+CMDS = ('兑换码', '活动', '共鸣码', '心相', '狂想', '站位', '关系', '动作', 'npc', '六星', '立绘', '表情', '助战', '双人同台', '双人Live2D', '1999帮助', '1999菜单', '1999说明', '1999', '重返未来帮助', '公告')
 
 
 def _norm_cmd(msg: str) -> str:
